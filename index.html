@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kenothia</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: "Poppins", sans-serif;
+    overflow: hidden;
+    color: white;
+  }
+
+  h1 {
+    color: #ff69b4;
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .buttons {
+    margin-top: 20px;
+  }
+
+  button {
+    padding: 12px 24px;
+    font-size: 18px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  #yes {
+    background-color: #ff4081;
+    color: white;
+  }
+
+  #no {
+    background-color: #555;
+    color: white;
+    position: absolute;
+  }
+
+  #noMessage {
+    margin-top: 50px;
+    font-size: 1.2rem;
+    color: #ff9ecb;
+    text-shadow: 0 0 10px #ff69b4;
+    display: none;
+  }
+
+  /* Love page */
+  #lovePage {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: black;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #loveText {
+    position: absolute;
+    bottom: 15%;
+    font-size: 2rem;
+    color: #ff69b4;
+    font-weight: bold;
+    text-shadow: 0 0 20px #ff1493;
+  }
+
+  .emoji {
+    position: absolute;
+    font-size: 2.5rem;
+    animation: float 4s infinite ease-in-out;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-100vh); opacity: 0; }
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Is your name kinuthia????😂😂😂😂😂😂😂</h1>
+  <div class="buttons">
+    <button id="yes">YES</button>
+    <button id="no">NO💔</button>
+  </div>
+
+  <div id="noMessage"></div>
+
+  <div id="lovePage">
+    <canvas id="fireworks"></canvas>
+    <div id="loveText">  hahahaaa😂😂😂😂lambwa uso na shetani</div>
+  </div>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const lovePage = document.getElementById("lovePage");
+const noMessage = document.getElementById("noMessage");
+
+// Funny / cute random messages
+const funnyMessages = [
+  "You can’t escape 😏",
+  "Aww come on ",
+  "Just say yes already ",
+  "KUBALI JINA YAKO",
+  "MATAKO WEWE 😆",
+  "Resistance is futile 😎",
+  "I’ll keep asking until you say yes ",
+  "Nice try, but no running 😏",
+  "You pressed the wrong button  😉"
+];
+
+// Move "No" button on hover (PC)
+noBtn.addEventListener("mouseover", moveNoBtn);
+
+// Move "No" button on tap (Phone)
+noBtn.addEventListener("touchstart", moveNoBtn);
+
+// Show random message when pressing "No"
+noBtn.addEventListener("click", showRandomMessage);
+noBtn.addEventListener("touchend", showRandomMessage);
+
+function moveNoBtn() {
+  const x = Math.random() * (window.innerWidth - 100);
+  const y = Math.random() * (window.innerHeight - 100);
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+}
+
+function showRandomMessage() {
+  const randomMsg = funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
+  noMessage.textContent = randomMsg;
+  noMessage.style.display = "block";
+}
+
+// When "Yes" is clicked
+yesBtn.addEventListener("click", () => {
+  document.querySelector(".buttons").style.display = "none";
+  noMessage.style.display = "none";
+  lovePage.style.display = "flex";
+  startFireworks();
+  createEmojis();
+});
+
+// Fireworks animation
+function startFireworks() {
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+
+  class Firework {
+    constructor(x, y, color) {
+      this.x = x;
+      this.y = y;
+      this.color = color;
+      this.radius = 2;
+      this.alpha = 1;
+      this.speedX = (Math.random() - 0.5) * 8;
+      this.speedY = (Math.random() - 0.5) * 8;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      this.alpha -= 0.02;
+    }
+    draw() {
+      ctx.globalAlpha = this.alpha;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    }
+  }
+
+  function animate() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (Math.random() < 0.1) {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height / 2;
+      const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+      for (let i = 0; i < 30; i++) particles.push(new Firework(x, y, color));
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.update();
+      p.draw();
+      if (p.alpha <= 0) particles.splice(i, 1);
+    }
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// Floating love emojis
+function createEmojis() {
+  const emojis = ["💖", "💞", "💕", "💘", "💝", "❤️"];
+  setInterval(() => {
+    const emoji = document.createElement("div");
+    emoji.classList.add("emoji");
+    emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+    emoji.style.left = Math.random() * window.innerWidth + "px";
+    emoji.style.top = "100vh";
+    lovePage.appendChild(emoji);
+    setTimeout(() => emoji.remove(), 4000);
+  }, 500);
+}
+</script>
+
+</body>
+</html>
